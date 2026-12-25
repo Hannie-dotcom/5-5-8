@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dokkai Mondai 55+ N2 - 問題V Tìm kiếm thông tin (Bài 5–8)</title>
+  <style>
+    :root {
+      --pink-dark: #c95679;
+      --pink-mid: #e28da7;
+      --pink-soft: #fff0f4;
+      --pink-border: #f3cdd9;
+      --text-main: #2f2327;
+      --text-sub: #7a5f68;
+      --ok-bg: #e8f8ee;
+      --ok-border: #2f9e5b;
+      --ok-text: #1c5c36;
+      --err-bg: #fdeaea;
+      --err-border: #d94848;
+      --err-text: #7d2323;
+      --reading-size: 17.5px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+      min-height: 100vh;
+      color: var(--text-main);
+      padding: 20px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 228, 236, 0.95) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(248, 187, 208, 0.85) 0%, transparent 45%),
+        linear-gradient(135deg, #fde2e9 0%, #f8d4e0 50%, #f5e1ea 100%);
+      overflow-x: hidden;
+    }
+
+    .petal {
+      position: fixed;
+      top: -30px;
+      background: linear-gradient(135deg, #ffc2d4 0%, #ff9ebb 100%);
+      border-radius: 150% 0 150% 0;
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0.75; }
+      100% { transform: translateY(105vh) rotate(360deg) translateX(55px); opacity: 0.15; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 26px;
+      padding: 26px 30px 30px;
+      box-shadow: 0 20px 50px rgba(201, 86, 121, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid #f4d5df;
+      margin-bottom: 18px;
+    }
+
+    .brand-title { font-size: 20px; font-weight: 800; color: var(--pink-dark); display: flex; align-items: center; gap: 8px; }
+    .brand-sub { font-size: 13px; color: var(--text-sub); font-weight: 600; margin-top: 2px; }
+
+    .toolbar { display: flex; align-items: center; gap: 8px; }
+    .tool-btn { border: 1.5px solid var(--pink-border); background: var(--pink-soft); color: var(--pink-dark); font-weight: 700; font-size: 14px; padding: 7px 12px; border-radius: 10px; cursor: pointer; transition: all 0.18s; }
+    .tool-btn:hover { background: #ffe2ea; }
+
+    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+    @media (max-width: 640px) { .nav-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .tab-btn { border: none; border-radius: 14px; padding: 11px 8px; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--pink-soft); color: var(--pink-dark); transition: all 0.2s; }
+    .tab-btn.active { background: var(--pink-dark); color: #fff; box-shadow: 0 6px 16px rgba(201, 86, 121, 0.28); }
+    .tab-btn:hover:not(.active) { background: #ffe2ea; }
+
+    .intro-box { font-size: 15px; color: #5c3d47; background: #fff0f4; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; line-height: 1.6; }
+
+    .passage-card { background: #fff9fb; border: 1.5px solid var(--pink-border); border-left: 6px solid var(--pink-dark); border-radius: 18px; padding: 20px 22px; margin-bottom: 16px; overflow-x: auto; }
+    .sec-label { display: inline-block; background: var(--pink-dark); color: #fff; font-size: 12.5px; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+
+    .jp-text { font-size: var(--reading-size); line-height: 1.8; color: #24191c; }
+
+    .vi-trans { display: none; margin-top: 10px; padding: 10px 14px; background: #fff0f4; border-radius: 10px; font-size: calc(var(--reading-size) - 2px); line-height: 1.6; color: #5d3e48; border-left: 3px solid var(--pink-mid); }
+    .vi-trans.show { display: block; animation: fadeIn 0.25s ease; }
+
+    .notes-box { margin-bottom: 16px; padding: 10px 14px; background: #fff; border: 1px dashed #e7bdcc; border-radius: 12px; font-size: 13.5px; color: var(--text-sub); line-height: 1.6; }
+
+    .question-card { background: #fff; border: 1.5px solid #f0d7e0; border-radius: 18px; padding: 18px 20px; margin-bottom: 14px; }
+    .q-title { font-size: calc(var(--reading-size) - 0.5px); font-weight: 800; color: var(--pink-dark); margin-bottom: 4px; }
+    .q-vi { font-size: 14px; color: var(--text-sub); margin-bottom: 12px; display: none; }
+    .q-vi.show { display: block; }
+
+    .options-grid { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn { text-align: left; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #ebd0da; background: #fff; font-size: calc(var(--reading-size) - 1.5px); line-height: 1.5; color: var(--text-main); cursor: pointer; transition: all 0.18s; display: flex; gap: 10px; align-items: flex-start; }
+    .opt-num { font-weight: 800; color: var(--pink-dark); min-width: 22px; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--pink-dark); background: #fff6f9; transform: translateY(-1px); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); font-weight: 700; }
+    .opt-btn.correct .opt-num { color: var(--ok-text); }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .opt-btn.wrong .opt-num { color: var(--err-text); }
+
+    .q-exp-box { display: none; margin-top: 10px; padding: 10px 14px; background: #fff9fb; border-left: 3px solid var(--pink-dark); border-radius: 8px; font-size: 14.5px; line-height: 1.6; color: #4b363d; }
+    .q-exp-box.show { display: block; animation: fadeIn 0.25s ease; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+    .toggle-btn { flex: 1; min-width: 170px; border: none; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--pink-soft); color: var(--pink-dark); border: 1.5px solid var(--pink-border); transition: all 0.18s; }
+    .toggle-btn.active { background: var(--pink-dark); color: #fff; border-color: var(--pink-dark); }
+    .toggle-btn:hover:not(.active) { background: #ffe2ea; }
+
+    .panel { display: none; background: #fff9fb; border: 1.5px dashed #e5b3c4; border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; font-size: 15px; line-height: 1.65; }
+    .panel.show { display: block; animation: fadeIn 0.25s ease; }
+    .panel-title { font-size: 15px; font-weight: 800; color: var(--pink-dark); margin-bottom: 10px; }
+
+    table.vocab-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    table.vocab-table th, table.vocab-table td { padding: 9px 10px; border-bottom: 1px solid #f2d5df; text-align: left; }
+    table.vocab-table th { background: #ffe9f0; color: var(--pink-dark); font-weight: 800; }
+    .hv-tag { font-size: 12px; font-weight: 700; color: var(--pink-dark); background: #fff0f4; padding: 2px 7px; border-radius: 6px; }
+
+    .footer-nav { display: flex; justify-content: space-between; margin-top: 10px; gap: 10px; }
+    .nav-step-btn { border: none; background: var(--pink-dark); color: #fff; font-weight: 700; font-size: 14px; padding: 11px 20px; border-radius: 12px; cursor: pointer; transition: all 0.2s; }
+    .nav-step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .nav-step-btn:hover:not(:disabled) { background: #b44668; }
+
+    .finish-screen { display: none; text-align: center; padding: 44px 24px; background: #fff9fb; border: 1.5px solid var(--pink-border); border-radius: 22px; margin: 10px 0 18px; animation: fadeIn 0.35s ease; }
+    .finish-screen.show { display: block; }
+    .finish-icon { font-size: 62px; margin-bottom: 12px; }
+    .finish-title { font-size: 26px; font-weight: 800; color: var(--pink-dark); margin-bottom: 12px; }
+    .finish-score { display: inline-block; font-size: 19px; font-weight: 800; color: var(--ok-text); background: var(--ok-bg); border: 1.5px solid var(--ok-border); padding: 8px 22px; border-radius: 999px; margin-bottom: 16px; }
+    .finish-msg { font-size: 16px; color: var(--text-sub); line-height: 1.7; margin-bottom: 24px; }
+    .finish-btn { border: none; background: var(--pink-dark); color: #fff; font-size: 15px; font-weight: 700; padding: 13px 26px; border-radius: 14px; cursor: pointer; transition: all 0.2s; box-shadow: 0 6px 16px rgba(201, 86, 121, 0.25); }
+    .finish-btn:hover { background: #b44668; transform: translateY(-1px); }
+    .hidden { display: none !important; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-header">
+      <div>
+        <div class="brand-title">🌸 N2読解問題55+ — 問題V 情報検索 (Tìm kiếm thông tin)</div>
+        <div class="brand-sub">Bài 5–8 (Hoàn tất toàn bộ sách N2読解問題55+) • 8 câu hỏi trắc nghiệm</div>
+      </div>
+      <div class="toolbar">
+        <button class="tool-btn" onclick="changeFont(-1)" title="Giảm cỡ chữ">A-</button>
+        <button class="tool-btn" onclick="changeFont(1)" title="Tăng cỡ chữ">A+</button>
+        <button class="tool-btn" onclick="resetCurrent()">Làm lại ↻</button>
+      </div>
+    </div>
+
+    <div class="nav-tabs" id="navTabs"></div>
+    <div id="lessonContent"></div>
+
+    <div id="finishScreen" class="finish-screen">
+      <div class="finish-icon">🎓🌸🏆🌸🎓</div>
+      <div class="finish-title">Chúc mừng bạn đã hoàn thành trọn bộ sách!</div>
+      <div class="finish-score" id="finalScoreText">Kết quả: 0 / 8 câu đúng</div>
+      <p class="finish-msg">
+        Bạn đã hoàn thành <strong>問題V — Bài 5–8</strong>, khép lại trọn vẹn cả 5 phần của giáo trình <em>N2読解問題55+</em>!<br />
+        Chúc bạn giảng dạy thật hiệu quả và các bạn học viên chinh phục kỳ thi JLPT N2 với điểm số thật cao nhé! 🌸
+      </p>
+      <button class="finish-btn" onclick="restartAll()">Luyện tập lại từ đầu ↻</button>
+    </div>
+
+    <div class="footer-nav">
+      <button class="nav-step-btn" id="prevBtn" onclick="goStep(-1)">← Bài trước</button>
+      <button class="nav-step-btn" id="nextBtn" onclick="goStep(1)">Bài tiếp theo →</button>
+    </div>
+  </div>
+
+  <script>
+    const data = [
+  {
+    "id": 5,
+    "title": "問題V-5 (Bài 5)",
+    "source": "Dokkai Mondai 55+ N2 — 問題V (trang 86–87)",
+    "docType": "情報検索 (Tìm kiếm thông tin)",
+    "intro": "次は少子化についての説明と資料である。下の問いに対する答えとして最もよいものを、1・2・3・4から一つ選びなさい。",
+    "intro_vi": "Dưới đây là phần giải thích và tư liệu về tình trạng giảm tỷ lệ sinh (少子化). Hãy chọn đáp án đúng nhất trong 1, 2, 3, 4.",
+    "sections": [
+      {
+        "label": "少子化についての説明 & 資料",
+        "jp": "日本は現在少子化が進んでいる。合計特殊出生率つまり1人の女性が一生のうちに産む子供の数はかなり低く2010年に1.39人だった。また結婚している夫婦の実際の子供数は平均1.77人だが、理想と考える子供数は3人だった。理想が予想を下回った夫婦の妻にその理由を聞いたところ、1.子育てや教育にお金がかかりすぎる、2.高齢で産むのは嫌、3.育児の負担に耐えられない、4.仕事に差し支えるなどが上位を占めた。内閣府調査の資料を見ても人々の子供に対する考え方が年代によって随分違うことがわかる。<br/><br/>\n<strong>子供を持つ必要がないと考える割合（内閣府調査による）</strong><br/>\n<table style=\"width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;text-align:center;\">\n  <tr style=\"background:#ffe9f0;color:#c95679;\">\n    <th rowspan=\"2\" style=\"border:1px solid #f0cfd9;padding:6px;\">年齢</th>\n    <th colspan=\"3\" style=\"border:1px solid #f0cfd9;padding:6px;\">女性 (Nữ)</th>\n    <th colspan=\"3\" style=\"border:1px solid #f0cfd9;padding:6px;\">男性 (Nam)</th>\n  </tr>\n  <tr style=\"background:#fff5f8;color:#c95679;\">\n    <th style=\"border:1px solid #f0cfd9;padding:5px;\">賛成</th>\n    <th style=\"border:1px solid #f0cfd9;padding:5px;\">反対</th>\n    <th style=\"border:1px solid #f0cfd9;padding:5px;\">分からない</th>\n    <th style=\"border:1px solid #f0cfd9;padding:5px;\">賛成</th>\n    <th style=\"border:1px solid #f0cfd9;padding:5px;\">反対</th>\n    <th style=\"border:1px solid #f0cfd9;padding:5px;\">分からない</th>\n  </tr>\n  <tr><td style=\"border:1px solid #f0cfd9;padding:5px;\"><strong>20〜29歳</strong></td><td style=\"border:1px solid #f0cfd9;padding:5px;\">68.2%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">30.1%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">1.7%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">56.6%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">42.0%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">1.4%</td></tr>\n  <tr><td style=\"border:1px solid #f0cfd9;padding:5px;\"><strong>30〜39歳</strong></td><td style=\"border:1px solid #f0cfd9;padding:5px;\">61.4%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">34.5%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">4.1%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">56.3%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">40.6%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">3.1%</td></tr>\n  <tr><td style=\"border:1px solid #f0cfd9;padding:5px;\"><strong>40〜49歳</strong></td><td style=\"border:1px solid #f0cfd9;padding:5px;\">44.2%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">51.8%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">4.0%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">41.7%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">53.8%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">4.5%</td></tr>\n  <tr><td style=\"border:1px solid #f0cfd9;padding:5px;\"><strong>50〜59歳</strong></td><td style=\"border:1px solid #f0cfd9;padding:5px;\">46.0%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">50.7%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">3.3%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">39.6%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">54.6%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">5.8%</td></tr>\n  <tr><td style=\"border:1px solid #f0cfd9;padding:5px;\"><strong>60〜69歳</strong></td><td style=\"border:1px solid #f0cfd9;padding:5px;\">40.4%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">55.2%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">4.4%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">31.0%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">62.5%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">6.5%</td></tr>\n  <tr><td style=\"border:1px solid #f0cfd9;padding:5px;\"><strong>70歳以上</strong></td><td style=\"border:1px solid #f0cfd9;padding:5px;\">23.4%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">71.6%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">5.0%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">22.2%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">72.9%</td><td style=\"border:1px solid #f0cfd9;padding:5px;\">4.9%</td></tr>\n</table>",
+        "vi": "Nhật Bản hiện đang có xu hướng giảm tỷ lệ sinh. Tổng tỷ suất sinh — tức số con trung bình một phụ nữ sinh trong đời — khá thấp, năm 2010 chỉ là 1,39 con. Ngoài ra, số con thực tế của các cặp vợ chồng đã kết hôn trung bình là 1,77 con, nhưng số con lý tưởng lại là 3 con. Khi hỏi các bà vợ có số con thực tế thấp hơn lý tưởng về lý do, các ý kiến đứng đầu là: 1. Tốn quá nhiều tiền nuôi dạy và giáo dục; 2. Không muốn sinh con khi lớn tuổi; 3. Không chịu nổi gánh nặng chăm con; 4. Ảnh hưởng đến công việc. Nhìn vào tư liệu điều tra của Văn phòng Nội các cũng thấy quan điểm của người dân về con cái thay đổi rất nhiều theo từng độ tuổi."
+      }
+    ],
+    "questions": [
+      {
+        "q": "問1 資料からわかることは何か。",
+        "q_vi": "Câu 1: Điều gì có thể biết được từ tư liệu (bảng số liệu)?",
+        "options": [
+          "最も子供が必要だと考えているのは70代の女性である。",
+          "20〜29歳の女性の70%以上が子供は要らないと考えている。",
+          "男女とも年齢が高いほど子供が必要だと考えている。",
+          "どの年齢でも男性の方が子供の必要性を認めている。"
+        ],
+        "correctIndex": 3,
+        "explanation": "<strong>Đáp án 4 đúng:</strong> Ở <strong>mọi độ tuổi</strong>, tỷ lệ <strong>反対 (phản đối ý kiến 'không cần có con' = công nhận sự cần thiết của con cái)</strong> ở nam giới đều cao hơn nữ giới:<br/>• 20–29: Nam 42.0% > Nữ 30.1%<br/>• 30–39: Nam 40.6% > Nữ 34.5%<br/>• 40–49: Nam 53.8% > Nữ 51.8%<br/>• 50–59: Nam 54.6% > Nữ 50.7%<br/>• 60–69: Nam 62.5% > Nữ 55.2%<br/>• 70+: Nam 72.9% > Nữ 71.6%"
+      },
+      {
+        "q": "問2 本文及び資料と合っているのはどれか。",
+        "q_vi": "Câu 2: Nội dung nào khớp với bài văn và bảng số liệu?",
+        "options": [
+          "仕事をしているので子供を産まないという夫婦が多いので子供数は平均1.77人に留まっている。",
+          "結婚している夫婦の理想の子供数は3人なのに実際は1.77人しか産まないことが合計特殊出生率が上がらない一番の理由だ。",
+          "子供が産める多くの若い女性が子供が必要じゃないと答えているので合計特殊出生率が低いのは当然である。",
+          "結婚している夫婦の子供の数は3人が一番多い。"
+        ],
+        "correctIndex": 2,
+        "explanation": "<strong>Đáp án 3 đúng:</strong> Theo bảng số liệu, phụ nữ trong độ tuổi sinh nở (20–29 tuổi: 68.2% và 30–39 tuổi: 61.4%) có tỷ lệ rất cao tán thành ý kiến <em>'không cần có con'</em>, nên việc tổng tỷ suất sinh thấp là điều dễ hiểu."
+      }
+    ],
+    "vocab": [
+      {
+        "word": "少子化",
+        "hira": "しょうしか",
+        "hv": "THIỂU TỬ HÓA",
+        "meaning": "tình trạng giảm tỷ lệ sinh"
+      },
+      {
+        "word": "合計特殊出生率",
+        "hira": "ごうけいとくしゅしゅっしょうりつ",
+        "hv": "HỢP KẾ ĐẶC THÙ XUẤT SINH SUẤT",
+        "meaning": "tổng tỷ suất sinh"
+      },
+      {
+        "word": "下回る",
+        "hira": "したまわる",
+        "hv": "HẠ HỒI",
+        "meaning": "thấp hơn, dưới mức"
+      },
+      {
+        "word": "差し支える",
+        "hira": "さしつかえる",
+        "hv": "SAI CHI",
+        "meaning": "gây trở ngại, ảnh hưởng đến"
+      },
+      {
+        "word": "割合",
+        "hira": "わりあい",
+        "hv": "CÁT HỢP",
+        "meaning": "tỷ lệ"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "問題V-6 (Bài 6)",
+    "source": "Dokkai Mondai 55+ N2 — 問題V (trang 88)",
+    "docType": "情報検索 (Tìm kiếm thông tin)",
+    "intro": "次はロードレースの説明書である。下の問いに対する答えとして最もよいものを、1・2・3・4から一つ選びなさい。",
+    "intro_vi": "Dưới đây là tờ hướng dẫn giải chạy bộ đường trường. Hãy chọn đáp án đúng nhất trong 1, 2, 3, 4.",
+    "sections": [
+      {
+        "label": "第5回ひばりロードレース大会（抜粋）",
+        "jp": "<strong>日時：</strong>10月10日（月）（小雨は実施）<br/>\n　8:00 集合　/　8:30 15km出発　/　9:00 3km・10km出発　/　10:00 5km出発　/　11:00 1km出発<br/>\n<strong>集合場所：</strong>ひばり公園<br/>\n<strong>種目：</strong><br/>\n　① 小学5・6年男女・・・1km<br/>\n　② 中学生男女・・・・・・3km<br/>\n　③ 高校生以上男女・・・・5km / 10km / 15km<br/>\n　④ 50歳以上男女・・・・・3km<br/>\n　⑤ 親子（小学4年生以下と保護者）・・・1km<br/>\n<strong>参加資格：</strong>小学生以上で健康な男女（小・中学生は保護者の承認印が必要）<br/>\n<strong>参加費：</strong>種目ごとの料金　①②⑤・・・300円　　③④・・・500円<br/>\n参加賞及び10位までは表彰",
+        "vi": "<strong>Ngày giờ:</strong> Thứ Hai, ngày 10/10 (vẫn tổ chức nếu mưa nhỏ)<br/>\n　8:00 tập trung / 8:30 xuất phát 15km / 9:00 xuất phát 3km & 10km / 10:00 xuất phát 5km / 11:00 xuất phát 1km<br/>\n<strong>Địa điểm tập trung:</strong> Công viên Hibari<br/>\n<strong>Hạng mục:</strong><br/>\n　① Nam/nữ lớp 5, 6 tiểu học・・・1km<br/>\n　② Nam/nữ THCS・・・・・・3km<br/>\n　③ Nam/nữ THPT trở lên・・・・5km / 10km / 15km<br/>\n　④ Nam/nữ từ 50 tuổi trở lên・・3km<br/>\n　⑤ Phụ huynh và con (từ lớp 4 trở xuống và phụ huynh)・・・1km<br/>\n<strong>Điều kiện tham gia:</strong> Nam/nữ khỏe mạnh từ học sinh tiểu học trở lên (học sinh tiểu học & THCS cần dấu xác nhận đồng ý của phụ huynh)<br/>\n<strong>Phí tham gia:</strong> ①②⑤: 300 yên　　③④: 500 yên<br/>\nCó giải thưởng tham gia và trao giải cho top 10"
+      }
+    ],
+    "questions": [
+      {
+        "q": "問1 ひばりロードレース大会に申込みできるのはどれか。",
+        "q_vi": "Câu 1: Trường hợp nào ĐƯỢC PHÉP đăng ký tham gia giải chạy bộ Hibari?",
+        "options": [
+          "中学生が5kmコースを申し込む。",
+          "小学2年生が1人で1kmコースを申し込む。",
+          "60歳の男性が10kmコースを申し込む。",
+          "5年生が親子1kmコースを申し込む。"
+        ],
+        "correctIndex": 2,
+        "explanation": "<strong>Đáp án 3 đúng:</strong> Người đàn ông 60 tuổi thuộc nhóm <strong>「③ 高校生以上男女・・・5km / 10km / 15km」</strong> nên hoàn toàn có thể đăng ký cự ly 10km.<br/>• 1 sai: Học sinh THCS chỉ có cự ly 3km.<br/>• 2 sai: Lớp 2 (dưới lớp 4) phải chạy cùng phụ huynh ở mục ⑤.<br/>• 4 sai: Lớp 5 không thuộc mục ⑤ (chỉ dành cho lớp 4 trở xuống)."
+      },
+      {
+        "q": "問2 ひばりロードレースのお知らせの内容と違っているのはどれか。",
+        "q_vi": "Câu 2: Nội dung nào KHÁC với thông báo của giải chạy Hibari?",
+        "options": [
+          "少しの雨のときは行われる。",
+          "出発時間は種目によって違う。",
+          "全員何か賞がもらえる。",
+          "親子レースの料金は600円である。"
+        ],
+        "correctIndex": 3,
+        "explanation": "<strong>Đáp án 4 đúng:</strong> Phí tham gia được tính theo từng hạng mục (<strong>種目ごとの料金</strong>): mục ⑤ (親子) là <strong>300 yên</strong>, không phải 600 yên."
+      }
+    ],
+    "vocab": [
+      {
+        "word": "種目",
+        "hira": "しゅもく",
+        "hv": "CHỦNG MỤC",
+        "meaning": "hạng mục, nội dung thi đấu"
+      },
+      {
+        "word": "承認印",
+        "hira": "しょうにんいん",
+        "hv": "THỪA NHẬN ẤN",
+        "meaning": "con dấu xác nhận đồng ý"
+      },
+      {
+        "word": "参加賞",
+        "hira": "さんかしょう",
+        "hv": "THAM GIA THƯỞNG",
+        "meaning": "giải thưởng tham gia"
+      },
+      {
+        "word": "表彰",
+        "hira": "ひょうしょう",
+        "hv": "BIỂU CHƯƠNG",
+        "meaning": "tuyên dương, trao giải"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "問題V-7 (Bài 7)",
+    "source": "Dokkai Mondai 55+ N2 — 問題V (trang 89–90)",
+    "docType": "情報検索 (Tìm kiếm thông tin)",
+    "intro": "次はスポーツセンター利用案内である。下の問いに対する答えとして最もよいものを、1・2・3・4から一つ選びなさい。",
+    "intro_vi": "Dưới đây là hướng dẫn sử dụng trung tâm thể thao. Hãy chọn đáp án đúng nhất trong 1, 2, 3, 4.",
+    "sections": [
+      {
+        "label": "西スポーツセンターご利用案内",
+        "jp": "<strong>Ⅰ. 開館時間：</strong>午前9時から午後10時まで<br/>\n<strong>II. 休館日：</strong>毎月第一水曜日（その日が祝日の場合は翌日）及び年末年始<br/>\n<strong>III. 施設：</strong><br/>\n　・トレーニング室：ルームランナー・エアロバイク・ローイングマシーン<br/>\n　・プール：25メートル温水プール及び幼児用小プール<br/>\n　・体育館：卓球台6台<br/>\n<strong>IV. 利用者：</strong><br/>\n　・トレーニング室：指導者による機械の使用方法の講習を受けた登録者のみ利用できます。利用者は15歳以上に限ります。<br/>\n　・プール：おむつをしている赤ちゃんや幼児は利用できません。また小学生以下の子供は大人と一緒にご利用ください。大人1人で子供1人を連れて入ることができます。<br/>\n　・体育館：どなたでもご利用になれますが、小学生以下の子供は大人と一緒にご利用ください。大人1人で子供2人を連れて利用することができます。<br/>\n<strong>V. 個人利用料金</strong>（中学生まで子供料金。小学入学前の子供は無料。）<br/>\n　・トレーニング室：15歳以上 300円（2時間以内） / 超過料金 1時間150円<br/>\n　・プール：大人 400円（2時間以内） 超過料金1時間200円 / 子供 100円（2時間以内） 超過料金1時間50円<br/>\n　・体育館：大人 100円（2時間以内） 超過料金1時間50円 / 子供 50円（2時間以内） 超過料金1時間25円",
+        "vi": "<strong>Ⅰ. Giờ mở cửa:</strong> 9:00 sáng đến 10:00 tối<br/>\n<strong>II. Ngày nghỉ:</strong> Thứ Tư đầu tiên hằng tháng (nếu trùng ngày lễ thì nghỉ ngày hôm sau) và dịp cuối năm/đầu năm<br/>\n<strong>III. Cơ sở vật chất:</strong> Phòng tập gym, Hồ bơi (hồ nước ấm 25m và hồ nhỏ trẻ em), Nhà thi đấu (6 bàn bóng bàn)<br/>\n<strong>IV. Quy định người dùng:</strong><br/>\n　・Phòng tập: Chỉ người từ 15 tuổi trở lên đã học hướng dẫn sử dụng máy và đăng ký.<br/>\n　・Hồ bơi: Trẻ sơ sinh/trẻ nhỏ còn mặc tã không được dùng. Trẻ từ tiểu học trở xuống phải đi cùng người lớn (1 người lớn kèm tối đa 1 trẻ).<br/>\n　・Nhà thi đấu: Ai cũng dùng được, nhưng trẻ từ tiểu học trở xuống phải đi cùng người lớn (1 người lớn kèm tối đa 2 trẻ).<br/>\n<strong>V. Phí cá nhân</strong> (Đến hết THCS tính giá trẻ em. Trẻ trước tuổi vào tiểu học miễn phí):<br/>\n　・Phòng tập: Từ 15 tuổi: 300 yên/2h (vượt giờ 150 yên/h)<br/>\n　・Hồ bơi: Người lớn 400 yên/2h (vượt giờ 200 yên/h) | Trẻ em 100 yên/2h (vượt giờ 50 yên/h)<br/>\n　・Nhà thi đấu: Người lớn 100 yên/2h (vượt giờ 50 yên/h) | Trẻ em 50 yên/2h (vượt giờ 25 yên/h)"
+      }
+    ],
+    "questions": [
+      {
+        "q": "問1 施設を利用できるのはどの場合か。",
+        "q_vi": "Câu 1: Trường hợp nào ĐƯỢC PHÉP sử dụng cơ sở?",
+        "options": [
+          "トレーニング室を小学生の息子と一緒に利用する。",
+          "6ヶ月の赤ちゃんと小学生の娘と一緒にプールを利用する。",
+          "体育館で幼稚園の息子と一緒に卓球をする。",
+          "幼稚園の子供を二人連れてプールに入る。"
+        ],
+        "correctIndex": 2,
+        "explanation": "<strong>Đáp án 3 đúng:</strong> Nhà thi đấu cho phép mọi người dùng, trẻ từ tiểu học trở xuống chỉ cần đi cùng người lớn (1 người lớn kèm tối đa 2 trẻ).<br/>• 1 sai: Phòng tập chỉ dành cho người từ <strong>15 tuổi trở lên</strong>.<br/>• 2 sai: Trẻ 6 tháng tuổi mặc tã không được vào hồ bơi, và 1 người lớn chỉ được kèm 1 trẻ.<br/>• 4 sai: Ở hồ bơi 1 người lớn chỉ được kèm 1 trẻ."
+      },
+      {
+        "q": "問2 正しい料金はどれか。",
+        "q_vi": "Câu 2: Mức phí nào sau đây là ĐÚNG?",
+        "options": [
+          "高校生の娘と2人で卓球を2時間半して225円払う。",
+          "中学生が2人で体育館を3時間利用して300円払う。",
+          "幼稚園の子供と一緒に2時間プールに入って500円払う。",
+          "大人が1人でトレーニング室を1時間半利用して300円払う。"
+        ],
+        "correctIndex": 3,
+        "explanation": "<strong>Đáp án 4 đúng:</strong> Phòng tập (2 giờ trở xuống) giá <strong>300 yên</strong> → dùng 1 giờ rưỡi trả 300 yên.<br/>• 1 sai: Học sinh THPT tính giá người lớn (150 yên × 2 = 300 yên).<br/>• 2 sai: Học sinh THCS là giá trẻ em (75 yên × 2 = 150 yên).<br/>• 3 sai: Trẻ mẫu giáo miễn phí nên chỉ trả 400 yên."
+      }
+    ],
+    "vocab": [
+      {
+        "word": "開館・休館",
+        "hira": "かいかん・きゅうかん",
+        "hv": "KHAI QUÁN・HƯU QUÁN",
+        "meaning": "mở cửa / đóng cửa nghỉ"
+      },
+      {
+        "word": "おむつ",
+        "hira": "おむつ",
+        "hv": "",
+        "meaning": "tã, bỉm trẻ em"
+      },
+      {
+        "word": "超過料金",
+        "hira": "ちょうかりょうきん",
+        "hv": "SIÊU QUÁ LIỆU KIM",
+        "meaning": "phí vượt quá giờ quy định"
+      },
+      {
+        "word": "卓球台",
+        "hira": "たっきゅうだい",
+        "hv": "TRÁC CẦU ĐÀI",
+        "meaning": "bàn bóng bàn"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "問題V-8 (Bài 8)",
+    "source": "Dokkai Mondai 55+ N2 — 問題V (trang 91)",
+    "docType": "情報検索 (Tìm kiếm thông tin)",
+    "intro": "次は正社員募集要項である。下の問いに対する答えとして最もよいものを、1・2・3・4から一つ選びなさい。",
+    "intro_vi": "Dưới đây là thông báo tuyển dụng nhân viên chính thức. Hãy chọn đáp án đúng nhất trong 1, 2, 3, 4.",
+    "sections": [
+      {
+        "label": "正社員募集（イーストウエストサービス株式会社）",
+        "jp": "当社は創業50年 資本金1億円 従業員500名の総合サービス会社です。<br/><br/>\n・<strong>職種：</strong>経理事務<br/>\n・<strong>資格：</strong>経験者あるいは（注）簿記2級以上　35歳まで<br/>\n・<strong>固定給：</strong>25万円〜35万円（年齢・資格・経験による）<br/>\n・<strong>休日：</strong>週休2日（土・日）<br/>\n・<strong>待遇：</strong>昇給年1回、賞与年2回、交通費全額支給、寮完備<br/>\n・<strong>面接：</strong>1月10日（土）13時〜15時<br/>\n　電話の上、写真付き履歴書、卒業証書、職務経歴書等ご持参ください。<br/><br/>\nビル総合管理・フードサービス業　<strong>イーストウエストサービス株式会社</strong><br/>\n電話：003-422-5219　/　本社：東京都新宿区新宿×××　/　営業所：大阪・名古屋・福岡",
+        "vi": "Công ty chúng tôi thành lập được 50 năm, vốn điều lệ 100 triệu yên, 500 nhân viên, là công ty dịch vụ tổng hợp.<br/><br/>\n・<strong>Vị trí:</strong> Nhân viên kế toán văn phòng<br/>\n・<strong>Điều kiện:</strong> Có kinh nghiệm HOẶC có chứng chỉ kế toán (chú thích) cấp 2 trở lên, tối đa 35 tuổi<br/>\n・<strong>Lương cố định:</strong> 250.000〜350.000 yên (tùy tuổi tác, bằng cấp, kinh nghiệm)<br/>\n・<strong>Ngày nghỉ:</strong> 2 ngày/tuần (Thứ 7, Chủ nhật)<br/>\n・<strong>Đãi ngộ:</strong> Tăng lương 1 lần/năm, thưởng 2 lần/năm, hỗ trợ toàn bộ đi lại, có sẵn ký túc xá<br/>\n・<strong>Phỏng vấn:</strong> Thứ 7, ngày 10/01, 13:00〜15:00<br/>\n　Sau khi gọi điện, vui lòng mang theo sơ yếu lý lịch có ảnh, bằng tốt nghiệp, bản tóm tắt kinh nghiệm làm việc..."
+      }
+    ],
+    "notes": [
+      "（注）簿記（ぼき）：会社の会計を記録する方法 (kế toán sổ sách)"
+    ],
+    "questions": [
+      {
+        "q": "問1 面接を受けることができるのは誰か。",
+        "q_vi": "Câu 1: Ai là người CÓ THỂ tham gia phỏng vấn?",
+        "options": [
+          "経理経験が10年ある40歳女性",
+          "簿記1級を持っている30歳の中学卒業の女性",
+          "28歳の大学卒業の男性",
+          "簿記3級を持っている高校卒業予定の男性"
+        ],
+        "correctIndex": 1,
+        "explanation": "<strong>Đáp án 2 đúng:</strong> Điều kiện tuyển dụng là: <strong>có kinh nghiệm HOẶC chứng chỉ kế toán cấp 2 trở lên (cấp 1 cao hơn cấp 2), tối đa 35 tuổi</strong> (không yêu cầu bằng cấp học vấn) → Người phụ nữ 30 tuổi có bằng kế toán cấp 1 hoàn toàn đủ điều kiện."
+      },
+      {
+        "q": "問2 正社員募集の書類を読んでもわからないことは何か。",
+        "q_vi": "Câu 2: Điều gì đọc thông báo tuyển dụng này vẫn KHÔNG THỂ biết được?",
+        "options": [
+          "仕事の内容",
+          "持参書類",
+          "募集人員",
+          "応募の仕方"
+        ],
+        "correctIndex": 2,
+        "explanation": "<strong>Đáp án 3 đúng:</strong> Thông báo có ghi nội dung công việc (経理事務), giấy tờ mang theo (履歴書、卒業証書...), cách ứng tuyển (電話の上...ご持参ください), nhưng <strong>không ghi số lượng tuyển dụng (募集人員)</strong>."
+      }
+    ],
+    "vocab": [
+      {
+        "word": "経理事務",
+        "hira": "けいりじむ",
+        "hv": "KINH LÝ SỰ VỤ",
+        "meaning": "kế toán văn phòng"
+      },
+      {
+        "word": "簿記",
+        "hira": "ぼき",
+        "hv": "BỘ KÝ",
+        "meaning": "kế toán sổ sách"
+      },
+      {
+        "word": "固定給",
+        "hira": "こていきゅう",
+        "hv": "CỐ ĐỊNH CẤP",
+        "meaning": "lương cố định"
+      },
+      {
+        "word": "待遇",
+        "hira": "たいぐう",
+        "hv": "ĐÃI NGỘ",
+        "meaning": "chế độ đãi ngộ"
+      },
+      {
+        "word": "昇給・賞与",
+        "hira": "しょうきゅう・しょうよ",
+        "hv": "THĂNG CẤP・THƯỞNG DỰ",
+        "meaning": "tăng lương / tiền thưởng"
+      },
+      {
+        "word": "募集人員",
+        "hira": "ぼしゅうじんいん",
+        "hv": "MỘ TẬP NHÂN VIÊN",
+        "meaning": "số lượng tuyển dụng"
+      }
+    ]
+  }
+];
+    let currentIdx = 0;
+    let fontSize = 17.5;
+    let showTrans = false;
+    let showExp = false;
+    let showVocab = false;
+    let selectedMap = {};
+    let isFinished = false;
+
+    function createPetals() {
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        const s = Math.random() * 10 + 8;
+        p.style.width = s + 'px';
+        p.style.height = (s * 0.72) + 'px';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = (Math.random() * 8 + 8) + 's';
+        p.style.animationDelay = (Math.random() * 8) + 's';
+        document.body.appendChild(p);
+      }
+    }
+
+    function changeFont(delta) {
+      fontSize = Math.max(14, Math.min(25, fontSize + delta));
+      document.documentElement.style.setProperty('--reading-size', fontSize + 'px');
+    }
+
+    function selectExercise(idx) {
+      isFinished = false; currentIdx = idx; showTrans = false; showExp = false; showVocab = false; render();
+    }
+
+    function goStep(dir) {
+      if (isFinished && dir === -1) { selectExercise(data.length - 1); return; }
+      const next = currentIdx + dir;
+      if (next >= 0 && next < data.length) { selectExercise(next); }
+      else if (next === data.length && dir === 1) { showFinishScreen(); }
+    }
+
+    function showFinishScreen() {
+      isFinished = true;
+      let totalQ = 0; let correctCount = 0;
+      data.forEach((p, pIdx) => {
+        p.questions.forEach((q, qIdx) => {
+          totalQ++;
+          if (selectedMap[`${pIdx}-${qIdx}`] === q.correctIndex) correctCount++;
+        });
+      });
+      const percent = Math.round((correctCount / totalQ) * 100);
+      document.getElementById('finalScoreText').textContent = `Kết quả: ${correctCount} / ${totalQ} câu đúng (${percent}%)`;
+      document.getElementById('lessonContent').classList.add('hidden');
+      document.getElementById('finishScreen').classList.add('show');
+      document.getElementById('prevBtn').disabled = false;
+      document.getElementById('prevBtn').textContent = '← Xem lại bài cuối';
+      document.getElementById('nextBtn').style.display = 'none';
+      renderTabs();
+    }
+
+    function restartAll() { selectedMap = {}; selectExercise(0); }
+
+    function resetCurrent() {
+      data[currentIdx].questions.forEach((_, qIdx) => { delete selectedMap[`${currentIdx}-${qIdx}`]; });
+      showTrans = false; showExp = false; showVocab = false; render();
+    }
+
+    function pickOption(qIdx, optIdx) { selectedMap[`${currentIdx}-${qIdx}`] = optIdx; render(); }
+
+    function togglePanel(type) {
+      if (type === 'trans') showTrans = !showTrans;
+      if (type === 'exp') showExp = !showExp;
+      if (type === 'vocab') showVocab = !showVocab;
+      render();
+    }
+
+    function renderTabs() {
+      document.getElementById('navTabs').innerHTML = data.map((item, idx) => `
+        <button class="tab-btn ${(!isFinished && idx === currentIdx) ? 'active' : ''}" onclick="selectExercise(${idx})">
+          ${item.title}
+        </button>
+      `).join('');
+    }
+
+    function render() {
+      renderTabs();
+      const item = data[currentIdx];
+
+      const sectionsHtml = item.sections.map(s => `
+        <div class="passage-card">
+          <div class="sec-label">${s.label}</div>
+          <div class="jp-text">${s.jp}</div>
+          <div class="vi-trans ${showTrans ? 'show' : ''}"><strong>Dịch:</strong> ${s.vi}</div>
+        </div>
+      `).join('');
+
+      const notesHtml = item.notes && item.notes.length
+        ? `<div class="notes-box">${item.notes.map(n => `<div>${n}</div>`).join('')}</div>`
+        : '';
+
+      const questionsHtml = item.questions.map((qObj, qIdx) => {
+        const key = `${currentIdx}-${qIdx}`;
+        const chosen = selectedMap[key];
+        const answered = chosen !== undefined;
+        const optsHtml = qObj.options.map((opt, optIdx) => {
+          let cls = 'opt-btn';
+          if (answered) {
+            if (optIdx === qObj.correctIndex) cls += ' correct';
+            else if (optIdx === chosen) cls += ' wrong';
+          }
+          return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="pickOption(${qIdx}, ${optIdx})"><span class="opt-num">${optIdx + 1}</span><span>${opt}</span></button>`;
+        }).join('');
+        return `
+          <div class="question-card">
+            <div class="q-title">${qObj.q}</div>
+            <div class="q-vi ${showTrans ? 'show' : ''}">${qObj.q_vi}</div>
+            <div class="options-grid">${optsHtml}</div>
+            <div class="q-exp-box ${showExp ? 'show' : ''}"><strong>💡 Giải thích (Đáp án ${qObj.correctIndex + 1}):</strong> ${qObj.explanation}</div>
+          </div>
+        `;
+      }).join('');
+
+      const vocabRows = item.vocab.map(v => `
+        <tr><td><strong>${v.word}</strong></td><td>${v.hira}</td><td>${v.hv ? `<span class="hv-tag">${v.hv}</span>` : '—'}</td><td>${v.meaning}</td></tr>
+      `).join('');
+
+      document.getElementById('lessonContent').innerHTML = `
+        <div class="intro-box">
+          <strong>${item.intro}</strong>
+          <div class="vi-trans ${showTrans ? 'show' : ''}" style="margin-top:6px;">${item.intro_vi}</div>
+        </div>
+        ${questionsHtml}
+        <div class="action-row">
+          <button class="toggle-btn ${showTrans ? 'active' : ''}" onclick="togglePanel('trans')">🇻🇳 ${showTrans ? 'Ẩn dịch tiếng Việt' : 'Hiện dịch tiếng Việt'}</button>
+          <button class="toggle-btn ${showExp ? 'active' : ''}" onclick="togglePanel('exp')">💡 ${showExp ? 'Ẩn giải thích đáp án' : 'Xem giải thích đáp án'}</button>
+          <button class="toggle-btn ${showVocab ? 'active' : ''}" onclick="togglePanel('vocab')">📚 ${showVocab ? 'Ẩn từ vựng mới' : 'Tra từ vựng mới'}</button>
+        </div>
+        ${sectionsHtml}
+        ${notesHtml}
+        <div class="panel ${showVocab ? 'show' : ''}">
+          <div class="panel-title">📚 Từ vựng mới cần lưu ý</div>
+          <table class="vocab-table">
+            <thead><tr><th>Từ vựng</th><th>Cách đọc</th><th>Hán Việt</th><th>Nghĩa tiếng Việt</th></tr></thead>
+            <tbody>${vocabRows}</tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('lessonContent').classList.remove('hidden');
+      document.getElementById('finishScreen').classList.remove('show');
+      document.getElementById('prevBtn').disabled = currentIdx === 0;
+      document.getElementById('prevBtn').textContent = '← Bài trước';
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.style.display = 'inline-block';
+      nextBtn.disabled = false;
+      nextBtn.textContent = currentIdx === data.length - 1 ? 'Hoàn thành & xem kết quả 🎉' : 'Bài tiếp theo →';
+    }
+
+    createPetals();
+    render();
+  </script>
+</body>
+</html>
